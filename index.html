@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asset Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="logo">🏢 MSS Asset</div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏢 MSS Asset</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" data-page="dashboard">📊 Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="assets">🏭 Asset Management</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="departments">🏢 Departments</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="users">👥 User Management</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="used">📦 Used Assets</a>
+                </li>
+            </ul>
+        </div>
+
+        <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()" aria-hidden="true"></div>
+
+        <div class="main-content">
+            <div class="header">
+                <button type="button" class="menu-toggle" id="menuToggle" onclick="toggleSidebar()" aria-label="Buka menu">
+                    <span></span><span></span><span></span>
+                </button>
+                <h1 id="pageTitle">Dashboard</h1>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div id="dashboardContent" class="page-content">
+                <div class="stats-grid">
+                    <div class="stat-card departments">
+                        <div class="stat-number" id="totalDepartments">6</div>
+                        <div class="stat-label">Total Departemen</div>
+                    </div>
+                    <div class="stat-card assets">
+                        <div class="stat-number" id="totalAssets">0</div>
+                        <div class="stat-label">Total Aset</div>
+                    </div>
+                    <div class="stat-card users">
+                        <div class="stat-number" id="totalUsers">1</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3>Recent Assets</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Asset Code</th>
+                                    <th>Asset Name</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Date Added</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentAssetsTable">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: #666;">Belum ada aset yang terdaftar</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assets Content -->
+            <div id="assetsContent" class="page-content hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3>Asset Management</h3>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="openAddAssetModal()">+ Add Asset</button>
+                            <button class="btn btn-success" onclick="exportToExcel()">📊 Export Excel</button>
+                        </div>
+                    </div>
+                    
+                    <div class="search-bar">
+                        <input type="text" id="assetSearch" placeholder="Search assets..." onkeyup="searchAssets()">
+                    </div>
+
+                    <div class="filter-bar">
+                        <span class="filter-label">Filter tanggal ditambahkan:</span>
+                        <input type="date" id="assetDateFrom" placeholder="Dari">
+                        <input type="date" id="assetDateTo" placeholder="Sampai">
+                        <button type="button" class="btn btn-primary" onclick="applyAssetDateFilter()">Terapkan</button>
+                        <button type="button" class="btn" style="background:#6c757d; color:white;" onclick="resetAssetDateFilter()">Reset</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Asset Code</th>
+                                    <th>Asset Name</th>
+                                    <th>Category</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Purchase Date</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assetsTable">
+                                <tr>
+                                    <td colspan="10" style="text-align: center; color: #666;">Belum ada aset yang terdaftar</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="page-indicator">
+                        <span id="assetsPagination">Showing 0 to 0 of 0 entries</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Departments Content -->
+            <div id="departmentsContent" class="page-content hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3>Departments</h3>
+                    </div>
+                    <div class="stats-grid" id="departmentsGrid">
+                        <!-- Departments will be loaded dynamically -->
+                    </div>
+                </div>
+                
+                <!-- Department Assets Section -->
+                <div class="content-section" id="departmentAssetsSection" style="display: none;">
+                    <div class="section-header">
+                        <h3 id="departmentAssetsTitle">Department Assets</h3>
+                        <div class="btn-group">
+                            <button class="btn btn-success" onclick="exportDepartmentToExcel()">📊 Export Excel</button>
+                            <button class="btn" onclick="showAllDepartments()" style="background: #6c757d; color: white;">← Back to All Departments</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Asset Code</th>
+                                    <th>Asset Name</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Purchase Date</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Assigned To</th>
+                                </tr>
+                            </thead>
+                            <tbody id="departmentAssetsTable">
+                                <!-- Assets will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Content -->
+            <div id="usersContent" class="page-content hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3>User Management</h3>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="openAddUserModal()">+ Add User</button>
+                        </div>
+                    </div>
+                    <div class="filter-bar">
+                        <span class="filter-label">Filter tanggal dibuat:</span>
+                        <input type="date" id="userDateFrom" placeholder="Dari">
+                        <input type="date" id="userDateTo" placeholder="Sampai">
+                        <button type="button" class="btn btn-primary" onclick="applyUserDateFilter()">Terapkan</button>
+                        <button type="button" class="btn" style="background:#6c757d; color:white;" onclick="resetUserDateFilter()">Reset</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Role</th>
+                                    <th>Department</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Used Assets Content -->
+            <div id="usedContent" class="page-content hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3>Used Assets Management</h3>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="openAddUsedModal()">+ Add Used Asset</button>
+                        </div>
+                    </div>
+                    
+                    <div class="search-bar">
+                        <input type="text" id="usedSearch" placeholder="Search used assets..." onkeyup="searchUsedAssets()">
+                    </div>
+
+                    <div class="filter-bar">
+                        <span class="filter-label">Filter tanggal digunakan:</span>
+                        <input type="date" id="usedDateFrom" placeholder="Dari">
+                        <input type="date" id="usedDateTo" placeholder="Sampai">
+                        <button type="button" class="btn btn-primary" onclick="applyUsedDateFilter()">Terapkan</button>
+                        <button type="button" class="btn" style="background:#6c757d; color:white;" onclick="resetUsedDateFilter()">Reset</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Asset Code</th>
+                                    <th>Asset Name</th>
+                                    <th>Used Quantity</th>
+                                    <th>Total Quantity</th>
+                                    <th>Available</th>
+                                    <th>Used By</th>
+                                    <th>Date Used</th>
+                                    <th>Notes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usedAssetsTable">
+                                <tr>
+                                    <td colspan="10" style="text-align: center; color: #666;">Belum ada asset yang digunakan</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Add Asset Modal -->
+    <div id="addAssetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Asset</h3>
+                <span class="close" onclick="closeAddAssetModal()">&times;</span>
+            </div>
+            <form id="addAssetForm">
+                <div class="form-row">
+                    <div class="form-group-modal">
+                        <label for="assetCategory">Category *</label>
+                        <select id="assetCategory" required onchange="generateAssetCode()">
+                            <option value="">Select Category</option>
+                            <option value="LPT">Laptop</option>
+                            <option value="APD">APD (Alat Pelindung Diri)</option>
+                            <option value="VHC">Vehicle</option>
+                            <option value="EQP">Equipment</option>
+                            <option value="FRN">Furniture</option>
+                            <option value="SFT">Software</option>
+                        </select>
+                    </div>
+                    <div class="form-group-modal">
+                        <label for="assetCode">Asset Code *</label>
+                        <input type="text" id="assetCode" required readonly>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group-modal">
+                        <label for="assetName">Asset Name *</label>
+                        <input type="text" id="assetName" required>
+                    </div>
+                    <div class="form-group-modal">
+                        <label for="assetPrice">Unit Price (Rp)</label>
+                        <input type="number" id="assetPrice" step="0.01">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group-modal">
+                        <label for="assetQuantity">Quantity</label>
+                        <input type="number" id="assetQuantity" min="1" value="1">
+                    </div>
+                </div>
+
+                <div class="form-group-modal">
+                    <label for="assetDescription">Description</label>
+                    <textarea id="assetDescription"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group-modal">
+                        <label for="assetDepartment">Department *</label>
+                        <select id="assetDepartment" required>
+                            <option value="">Select Department</option>
+                            <option value="HRD">HRD</option>
+                            <option value="IT">IT</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Procurement">Procurement</option>
+                            <option value="Business Development">Business Development</option>
+                        </select>
+                    </div>
+                    <div class="form-group-modal">
+                        <label for="assetStatus">Status *</label>
+                        <select id="assetStatus" required>
+                            <option value="Assign">Assign In Project</option>
+                            <option value="Active">In Use</option>
+                            <option value="Repair">Under Repair</option>
+                            <option value="Construction">Under Construction</option>
+                            <option value="Calibration">⁠Calibration/resertification</option>
+                            <option value="Broke">Broke/Scrap</option>
+                            <option value="Ready">Ready to Use</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group-modal">
+                        <label for="purchaseDate">Purchase Date</label>
+                        <input type="date" id="purchaseDate">
+                    </div>
+                    <div class="form-group-modal">
+                        <label for="assignedTo">Assigned To</label>
+                        <input type="text" id="assignedTo">
+                    </div>
+                </div>
+
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn" onclick="closeAddAssetModal()" style="background: #6c757d; color: white; margin-right: 10px;">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Asset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Used Asset Modal -->
+    <div id="addUsedModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="usedModalTitle">Add Used Asset</h3>
+                <span class="close" onclick="closeAddUsedModal()">&times;</span>
+            </div>
+            <form id="addUsedForm">
+                <div class="form-row">
+                    <div class="form-group-modal">
+                        <label for="usedAssetId">Asset *</label>
+                        <select id="usedAssetId" required onchange="updateAvailableQuantity()">
+                            <option value="">Select Asset</option>
+                        </select>
+                    </div>
+                    <div class="form-group-modal">
+                        <label for="usedQuantity">Used Quantity *</label>
+                        <input type="number" id="usedQuantity" min="1" required onchange="validateUsedQuantity()">
+                        <small id="availableQtyInfo" style="color: #666; font-size: 12px;"></small>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group-modal">
+                        <label for="usedBy">Used By</label>
+                        <input type="text" id="usedBy" placeholder="Nama pengguna">
+                    </div>
+                    <div class="form-group-modal">
+                        <label for="usedDate">Date Used</label>
+                        <input type="date" id="usedDate">
+                    </div>
+                </div>
+
+                <div class="form-group-modal">
+                    <label for="usedNotes">Notes</label>
+                    <textarea id="usedNotes" rows="3" placeholder="Catatan penggunaan asset"></textarea>
+                </div>
+
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn" onclick="closeAddUsedModal()" style="background: #6c757d; color: white; margin-right: 10px;">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="userModalTitle">Add User</h3>
+                <span class="close" onclick="closeAddUserModal()">&times;</span>
+            </div>
+            <form id="addUserForm">
+                <div class="form-row">
+                    <div class="form-group-modal">
+                        <label for="userUsername">Username *</label>
+                        <input type="text" id="userUsername" required>
+                    </div>
+                    <div class="form-group-modal">
+                        <label for="userPassword">Password *</label>
+                        <input type="text" id="userPassword" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group-modal">
+                        <label for="userRole">Role</label>
+                        <select id="userRole">
+                            <option>Super Admin</option>
+                            <option>Admin</option>
+                            <option>User</option>
+                        </select>
+                    </div>
+                    <div class="form-group-modal">
+                        <label for="userDepartment">Department</label>
+                        <select id="userDepartment">
+                            <option>IT</option>
+                            <option>HRD</option>
+                            <option>Operations</option>
+                            <option>Finance</option>
+                            <option>Procurement</option>
+                            <option>Business Development</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="text-align:right; margin-top: 20px;">
+                    <button type="button" class="btn" onclick="closeAddUserModal()" style="background:#6c757d; color:#fff; margin-right:10px;">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="frontend.js" defer></script>
+</body>
+</html>
